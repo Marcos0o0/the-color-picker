@@ -1,3 +1,5 @@
+import { buildColor, hslToHex, isValidHex } from '@lib/color/convert';
+
 export function initStore(Alpine: any) {
   Alpine.store('picker', {
     hex: '#7C6FFF',
@@ -7,6 +9,7 @@ export function initStore(Alpine: any) {
     alpha: 1,
     activeFormat: 'hex',
     history: [],
+    fullColor: null,
 
     init() {
       const savedHistory = localStorage.getItem('cp-history');
@@ -17,6 +20,7 @@ export function initStore(Alpine: any) {
           this.history = [];
         }
       }
+      this.fullColor = buildColor(this.hex);
       this.updateAccentColor();
     },
 
@@ -24,21 +28,20 @@ export function initStore(Alpine: any) {
       this.hue = h;
       this.sat = s;
       this.lum = l;
-      
-      // TODO: Llamar a la lógica de src/lib/color/convert.ts para obtener el hex
-      // this.hex = hslToHex(h, s, l);
-      
+      this.hex = hslToHex(h, s, l);
+      this.fullColor = buildColor(this.hex);
       this.updateAccentColor();
     },
 
     setFromHex(newHex: string) {
-      this.hex = newHex;
+      if (!isValidHex(newHex)) return;
       
-      // TODO: Llamar a la lógica de src/lib/color/convert.ts para obtener HSL
-      // const { h, s, l } = hexToHsl(newHex);
-      // this.hue = h;
-      // this.sat = s;
-      // this.lum = l;
+      this.hex = newHex;
+      this.fullColor = buildColor(newHex);
+      
+      this.hue = this.fullColor.hsl.h;
+      this.sat = this.fullColor.hsl.s;
+      this.lum = this.fullColor.hsl.l;
       
       this.updateAccentColor();
     },
